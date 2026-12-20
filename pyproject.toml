@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "analyse-etudiants"             # TODO : nom unique sur TestPyPI, avec vos deux noms (OS5)
+version = "0.1.0"                     # TODO : numéro adapté aux changements (OS5)
+description = "TODO"                  # TODO : une phrase (OS5)
+readme = "README.md"
+dependencies = []                     # TODO : ce que le code importe (OS5)
+
+[project.optional-dependencies]
+dev = []                              # TODO : outils de développement (OS5)
+
+[tool.setuptools.packages.find]
+where = ["src"]

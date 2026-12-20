@@ -1,0 +1,8 @@
+id_cours,code_cours,nom_cours,credits,semestre
+1,ALG201,Algorithmique et structures de données,4,S3
+2,PY201,Programmation Python 2,4,S3
+3,BDD201,Bases de données,3,S3
+4,STA201,Statistiques descriptives,3,S4
+5,MAT201,Mathématiques pour la data,4,S4
+6,ANG201,Anglais technique,2,S4
+7,OPT201,Projet tutoré (optionnel),2,S4
