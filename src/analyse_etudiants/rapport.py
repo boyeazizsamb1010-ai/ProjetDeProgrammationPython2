@@ -30,13 +30,14 @@ def executer(dossier_donnees, dossier_sortie):
 
     # rapport global
     os.makedirs(dossier_sortie, exist_ok=True)
-    texte = "RAPPORT GLOBAL\n==============\n"
-    texte += "Étudiants           : " + str(len(etudiants)) + "\n"
-    texte += "Cours               : " + str(len(cours)) + "\n"
-    texte += "Notes enregistrées  : " + str(len(notes)) + "\n"
-    texte += "Notes évaluées      : " + str(resume["nb_evalues"]) + "\n"
-    texte += "Moyenne générale    : " + format(resume["moyenne"], ".2f") + "\n"
-    texte += "Taux de réussite    : " + format(resume["taux_reussite"], ".2f") + " %\n"
+    # texte = "RAPPORT GLOBAL\n==============\n"
+    # texte += "Étudiants           : " + str(len(etudiants)) + "\n"
+    # texte += "Cours               : " + str(len(cours)) + "\n"
+    # texte += "Notes enregistrées  : " + str(len(notes)) + "\n"
+    # texte += "Notes évaluées      : " + str(resume["nb_evalues"]) + "\n"
+    # texte += "Moyenne générale    : " + format(resume["moyenne"], ".2f") + "\n"
+    # texte += "Taux de réussite    : " + format(resume["taux_reussite"], ".2f") + " %\n"
+    texte = formater_rapport_global(resume)
     fichier = open(os.path.join(dossier_sortie, "rapport_global.txt"), "w", encoding="utf-8")
     fichier.write(texte)
     fichier.close()
@@ -80,3 +81,12 @@ def executer(dossier_donnees, dossier_sortie):
         fichier.close()
 
     print("Rapports écrits dans", dossier_sortie)
+def formater_rapport_global(resume):
+    texte = "RAPPORT GLOBAL\n==============\n"
+    texte += "Étudiants           : " + str(resume["nb_etudiants"]) + "\n"
+    texte += "Cours               : " + str(resume["nb_cours"]) + "\n"
+    texte += "Notes enregistrées  : " + str(resume["nb_notes"]) + "\n"
+    texte += "Notes évaluées      : " + str(resume["nb_evalues"]) + "\n"
+    texte += "Moyenne générale    : " + format(resume["moyenne"], ".2f") + "\n"
+    texte += "Taux de réussite    : " + format(resume["taux_reussite"], ".2f") + " %\n"
+    return texte
