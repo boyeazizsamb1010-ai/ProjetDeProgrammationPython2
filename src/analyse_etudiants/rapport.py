@@ -2,7 +2,7 @@
 
 import os
 
-from .analyse import est_valide, notes_evaluees, resume_cours, resume_etudiants
+from .analyse import est_valide, notes_evaluees, resume_cours, resume_etudiants, resume_global
 from .chargement import charger_cours, charger_etudiants, charger_notes
 
 
@@ -14,15 +14,19 @@ def executer(dossier_donnees, dossier_sortie):
     print("Chargement terminé :", len(etudiants), "étudiants,", len(cours), "cours")
 
     # indicateurs globaux
-    evaluees = notes_evaluees(notes)
-    moyenne_generale = evaluees["note_finale"].mean()
-    nb_valides = 0
-    for note in evaluees["note_finale"]:
-        if est_valide(note):
-            nb_valides += 1
-    taux = 100 * nb_valides / len(evaluees)
-    print("Moyenne générale :", round(moyenne_generale, 2))
-    print("Taux de réussite :", round(taux, 2), "%")
+    # evaluees = notes_evaluees(notes)
+    # moyenne_generale = evaluees["note_finale"].mean()
+    # nb_valides = 0
+    # for note in evaluees["note_finale"]:
+    #     if est_valide(note):
+    #         nb_valides += 1
+    # taux = 100 * nb_valides / len(evaluees)
+    # print("Moyenne générale :", round(moyenne_generale, 2))
+    # print("Taux de réussite :", round(taux, 2), "%")
+    #     indicateurs globaux
+    resume = resume_global(notes, etudiants, cours)
+    print("Moyenne générale :", round(resume["moyenne"], 2))
+    print("Taux de réussite :", round(resume["taux_reussite"], 2), "%")
 
     # rapport global
     os.makedirs(dossier_sortie, exist_ok=True)
@@ -30,9 +34,9 @@ def executer(dossier_donnees, dossier_sortie):
     texte += "Étudiants           : " + str(len(etudiants)) + "\n"
     texte += "Cours               : " + str(len(cours)) + "\n"
     texte += "Notes enregistrées  : " + str(len(notes)) + "\n"
-    texte += "Notes évaluées      : " + str(len(evaluees)) + "\n"
-    texte += "Moyenne générale    : " + format(moyenne_generale, ".2f") + "\n"
-    texte += "Taux de réussite    : " + format(taux, ".2f") + " %\n"
+    texte += "Notes évaluées      : " + str(resume["nb_evalues"]) + "\n"
+    texte += "Moyenne générale    : " + format(resume["moyenne"], ".2f") + "\n"
+    texte += "Taux de réussite    : " + format(resume["taux_reussite"], ".2f") + " %\n"
     fichier = open(os.path.join(dossier_sortie, "rapport_global.txt"), "w", encoding="utf-8")
     fichier.write(texte)
     fichier.close()
