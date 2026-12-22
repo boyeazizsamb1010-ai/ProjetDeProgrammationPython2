@@ -76,3 +76,38 @@ def executer(dossier_donnees, dossier_sortie):
         fichier.close()
 
     print("Rapports écrits dans", dossier_sortie)
+
+
+def formater_rapport_cours(ligne):    
+
+    texte = "RAPPORT DU COURS " + ligne["code_cours"] + "\n"
+    texte += "Nom                 : " + ligne["nom_cours"] + "\n"
+    texte += "Étudiants évalués   : " + str(int(ligne["nb_evalues"])) + "\n"
+    if ligne["nb_evalues"] == 0:
+        texte += "Moyenne             : n/a\n"
+        texte += "Taux de réussite    : n/a %\n"
+        texte += "Meilleure note      : n/a\n"
+        texte += "Moins bonne note    : n/a\n"
+    else:
+        texte += "Moyenne             : " + format(ligne["moyenne"], ".2f") + "\n"
+        texte += "Taux de réussite    : " + format(ligne["taux_reussite"], ".2f") + " %\n"
+        texte += "Meilleure note      : " + format(ligne["meilleure"], ".2f") + "\n"
+        texte += "Moins bonne note    : " + format(ligne["pire"], ".2f") + "\n"
+
+    return texte
+
+
+def formater_rapport_etudiant(ligne):
+
+    texte = "RAPPORT DE " + ligne["nom_complet"] + "\n"
+    texte += "Matricule           : " + ligne["matricule"] + "\n"
+    texte += "Cohorte             : " + ligne["cohorte"] + "\n"
+    texte += "Cours évalués       : " + str(int(ligne["nb_cours"])) + "\n"
+    texte += "Cours validés       : " + str(int(ligne["nb_valides"])) + "\n"
+    if ligne["nb_cours"] == 0:
+        texte += "Moyenne générale    : n/a\n"
+    else:
+        texte += "Moyenne générale    : " + format(ligne["moyenne"], ".2f") + "\n"
+
+    return texte
+            
