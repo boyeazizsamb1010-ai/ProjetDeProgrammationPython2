@@ -2,7 +2,7 @@
 
 import os
 
-from .analyse import est_valide, notes_evaluees, resume_cours, resume_etudiants
+from .analyse import est_valide, notes_evaluees, resume_cours, resume_etudiants, resume_global
 from .chargement import charger_cours, charger_etudiants, charger_notes
 
 
@@ -14,28 +14,13 @@ def executer(dossier_donnees, dossier_sortie):
     print("Chargement terminé :", len(etudiants), "étudiants,", len(cours), "cours")
 
     # indicateurs globaux
-    evaluees = notes_evaluees(notes)
-    moyenne_generale = evaluees["note_finale"].mean()
-    nb_valides = 0
-    for note in evaluees["note_finale"]:
-        if est_valide(note):
-            nb_valides += 1
-    taux = 100 * nb_valides / len(evaluees)
-    print("Moyenne générale :", round(moyenne_generale, 2))
-    print("Taux de réussite :", round(taux, 2), "%")
+    resume = resume_global(notes, etudiants, cours)
+    print("Moyenne générale :", round(resume["moyenne"], 2))
+    print("Taux de réussite :", round(resume["taux_reussite"], 2), "%")
 
     # rapport global
-    os.makedirs(dossier_sortie, exist_ok=True)
-    texte = "RAPPORT GLOBAL\n==============\n"
-    texte += "Étudiants           : " + str(len(etudiants)) + "\n"
-    texte += "Cours               : " + str(len(cours)) + "\n"
-    texte += "Notes enregistrées  : " + str(len(notes)) + "\n"
-    texte += "Notes évaluées      : " + str(len(evaluees)) + "\n"
-    texte += "Moyenne générale    : " + format(moyenne_generale, ".2f") + "\n"
-    texte += "Taux de réussite    : " + format(taux, ".2f") + " %\n"
-    fichier = open(os.path.join(dossier_sortie, "rapport_global.txt"), "w", encoding="utf-8")
-    fichier.write(texte)
-    fichier.close()
+    texte = formater_rapport_global(resume)
+    ecrire_texte(os.path.join(dossier_sortie, "rapport_global.txt"), texte)
 
     # rapports par cours
     os.makedirs(os.path.join(dossier_sortie, "cours"), exist_ok=True)
@@ -111,3 +96,41 @@ def formater_rapport_etudiant(ligne):
 
     return texte
             
+
+def formater_rapport_global(resume):
+    texte = "RAPPORT GLOBAL\n==============\n"
+    texte += "Étudiants           : " + str(resume["nb_etudiants"]) + "\n"
+    texte += "Cours               : " + str(resume["nb_cours"]) + "\n"
+    texte += "Notes enregistrées  : " + str(resume["nb_notes"]) + "\n"
+    texte += "Notes évaluées      : " + str(resume["nb_evalues"]) + "\n"
+    texte += "Moyenne générale    : " + format(resume["moyenne"], ".2f") + "\n"
+    texte += "Taux de réussite    : " + format(resume["taux_reussite"], ".2f") + " %\n"
+    return texte
+
+def ecrire_texte(chemin, texte):
+    # crée le dossier qui contient le fichier s'il n'existe pas encore
+    os.makedirs(os.path.dirname(chemin), exist_ok=True)
+    # with ferme le fichier tout seul, même en cas d'erreur
+    with open(chemin, "w", encoding="utf-8") as fichier:
+        fichier.write(texte)
+
+# def generer_rapports(etudiants, cours, notes, dossier_sortie):
+#     # 1. rapport global
+#     resume = resume_global(notes, etudiants, cours)
+#     ecrire_texte(os.path.join(dossier_sortie, "rapport_global.txt"), formater_rapport_global(resume))
+
+#     # 2. un rapport par cours
+#     table_cours = resume_cours(notes, cours)
+#     for _, ligne in table_cours.iterrows():
+#         chemin = os.path.join(dossier_sortie, "cours", ligne["code_cours"] + ".txt")
+#         ecrire_texte(chemin, formater_rapport_cours(ligne))
+
+#     # 3. un rapport par étudiant
+#     table_etudiants = resume_etudiants(notes, etudiants, cours)
+#     for _, ligne in table_etudiants.iterrows():
+#         chemin = os.path.join(dossier_sortie, "etudiants", ligne["matricule"] + ".txt")
+#         ecrire_texte(chemin, formater_rapport_etudiant(ligne))
+
+#     # 4. combien de fichiers ont été écrits
+#     return {"global": 1, "cours": len(table_cours), "etudiants": len(table_etudiants)}
+

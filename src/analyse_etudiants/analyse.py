@@ -61,3 +61,14 @@ def resume_etudiants(notes, etudiants, cours):
             "moyenne": siennes["note_finale"].mean() if len(siennes) else float("nan"),
         })
     return pd.DataFrame(resultats)
+def resume_global(notes, etudiants, cours):
+    # on enlève les absents : seules les notes évaluées comptent
+    evaluees = notes_evaluees(notes)
+    return {
+        "nb_etudiants": len(etudiants),
+        "nb_cours": len(cours),
+        "nb_notes": len(notes),          # toutes les lignes, absents compris
+        "nb_evalues": len(evaluees),     # sans les absents
+        "moyenne": evaluees["note_finale"].mean(),
+        "taux_reussite": taux_reussite(evaluees["note_finale"]),
+    }
