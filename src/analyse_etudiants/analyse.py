@@ -1,29 +1,81 @@
-"""Calculs sur les notes."""
+"""Calculs sur les notes des étudiants.
+
+Ce module calcule la note finale d'un cours, dit si une note valide le cours,
+calcule les taux de réussite et construit les tables de résumé utilisées par
+les rapports (global, par cours, par étudiant).
+"""
 
 import pandas as pd
 
 SEUIL_VALIDATION = 10.0
 
 
-def calculer_note_finale(controle_continu, examen):
+def calculer_note_finale(controle_continu: float, examen: float) -> float:
+    """Calcule la note finale d'un cours.
+
+    La note finale vaut 40 % du contrôle continu plus 60 % de l'examen,
+    arrondie à deux décimales.
+
+    Args:
+        controle_continu: Note de contrôle continu, entre 0 et 20.
+        examen: Note d'examen, entre 0 et 20.
+
+    Returns:
+        La note finale, arrondie à deux décimales.
+    """
     return round(0.4 * controle_continu + 0.6 * examen, 2)
 
 
-def est_valide(note):
+def est_valide(note: float) -> bool:
+    """Indique si une note finale valide le cours.
+
+    Args:
+        note: Une note finale, entre 0 et 20.
+
+    Returns:
+        True si la note valide le cours, False sinon.
+    """
     return note > SEUIL_VALIDATION
 
 
-def taux_reussite(notes_finales):
+def taux_reussite(notes_finales: pd.Series) -> float:
+    """Calcule le pourcentage de notes qui valident le cours.
+
+    Args:
+        notes_finales: Les notes finales évaluées, sans les absents.
+
+    Returns:
+        Le taux de réussite en pourcentage, entre 0 et 100.
+    """
     valides = sum(est_valide(note) for note in notes_finales)
     return 100 * valides / len(notes_finales)
 
 
-def notes_evaluees(notes):
+def notes_evaluees(notes: pd.DataFrame) -> pd.DataFrame:
+    """Garde seulement les notes évaluées, sans les absents.
+
+    Args:
+        notes: La table des notes (notes.csv).
+
+    Returns:
+        Une copie filtrée de la table, sans les lignes dont la note finale est vide.
+    """
     # dropna enlève les lignes dont la note finale est vide (les absents)
     return notes.dropna(subset=["note_finale"])
 
 
-def resume_cours(notes, cours):
+def resume_cours(notes: pd.DataFrame, cours: pd.DataFrame) -> pd.DataFrame:
+    """Résume les résultats de chaque cours.
+
+    Args:
+        notes: La table des notes.
+        cours: La table des cours.
+
+    Returns:
+        Une table avec une ligne par cours et les colonnes id_cours,
+        code_cours, nom_cours, nb_evalues, moyenne, taux_reussite, meilleure
+        et pire. Un cours sans note a nan dans les colonnes de calcul.
+    """
     resultats = []
     evaluees = notes_evaluees(notes)
     # itertuples parcourt la table cours ligne par ligne
@@ -45,7 +97,22 @@ def resume_cours(notes, cours):
     return pd.DataFrame(resultats)
 
 
-def resume_etudiants(notes, etudiants, cours):
+def resume_etudiants(
+    notes: pd.DataFrame, etudiants: pd.DataFrame, cours: pd.DataFrame
+) -> pd.DataFrame:
+    """Résume les résultats de chaque étudiant.
+
+    Args:
+        notes: La table des notes.
+        etudiants: La table des étudiants.
+        cours: La table des cours (gardée pour garder la même signature que
+            les autres fonctions de résumé).
+
+    Returns:
+        Une table avec une ligne par étudiant et les colonnes id_etudiant,
+        matricule, nom_complet, cohorte, nb_cours, nb_valides et moyenne.
+        Un étudiant sans note a nan comme moyenne.
+    """
     evaluees = notes_evaluees(notes)
     resultats = []
     for un_etudiant in etudiants.itertuples():
@@ -61,7 +128,22 @@ def resume_etudiants(notes, etudiants, cours):
             "moyenne": siennes["note_finale"].mean() if len(siennes) else float("nan"),
         })
     return pd.DataFrame(resultats)
-def resume_global(notes, etudiants, cours):
+
+
+def resume_global(
+    notes: pd.DataFrame, etudiants: pd.DataFrame, cours: pd.DataFrame
+) -> dict[str, float]:
+    """Calcule les indicateurs du rapport global.
+
+    Args:
+        notes: La table des notes.
+        etudiants: La table des étudiants.
+        cours: La table des cours.
+
+    Returns:
+        Un dictionnaire avec les clés nb_etudiants, nb_cours, nb_notes,
+        nb_evalues, moyenne et taux_reussite.
+    """
     # on enlève les absents : seules les notes évaluées comptent
     evaluees = notes_evaluees(notes)
     return {
