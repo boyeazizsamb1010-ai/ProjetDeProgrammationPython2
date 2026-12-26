@@ -6,6 +6,7 @@ les rapports (global, par cours, par étudiant).
 """
 
 import pandas as pd
+from numbers import Real
 
 SEUIL_VALIDATION = 10.0
 
@@ -22,7 +23,19 @@ def calculer_note_finale(controle_continu: float, examen: float) -> float:
 
     Returns:
         La note finale, arrondie à deux décimales.
+    
+    Raises:
+        TypeError: Si une des deux notes n'est pas un nombre (par exemple la
+            chaîne "12" ou un booléen).
+        ValueError: Si une des deux notes est hors de l'intervalle 0 à 20.
     """
+    for nom, note in (("controle_continu", controle_continu), ("examen", examen)):
+        if isinstance(note, bool) or not isinstance(note, Real):
+            raise TypeError(
+                f"{nom} doit être un nombre, pas {type(note).__name__} ({note!r})"
+            )
+        if not 0 <= note <= 20:
+            raise ValueError(f"{nom} doit être compris entre 0 et 20, reçu {note}")
     return round(0.4 * controle_continu + 0.6 * examen, 2)
 
 
@@ -46,7 +59,13 @@ def taux_reussite(notes_finales: pd.Series) -> float:
 
     Returns:
         Le taux de réussite en pourcentage, entre 0 et 100.
+
+    
+    Raises:
+        ValueError: Si la série est vide, car on ne peut pas diviser par zéro.        
     """
+    if len(notes_finales) == 0:
+        raise ValueError("taux_reussite : la série de notes est vide, taux impossible à calculer")
     valides = sum(est_valide(note) for note in notes_finales)
     return 100 * valides / len(notes_finales)
 
@@ -143,6 +162,10 @@ def resume_global(
     Returns:
         Un dictionnaire avec les clés nb_etudiants, nb_cours, nb_notes,
         nb_evalues, moyenne et taux_reussite.
+
+    
+    Raises:
+        ValueError: Si aucune note n'est évaluée (taux impossible à calculer).        
     """
     # on enlève les absents : seules les notes évaluées comptent
     evaluees = notes_evaluees(notes)
