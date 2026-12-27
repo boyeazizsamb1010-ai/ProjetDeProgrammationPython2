@@ -1,12 +1,22 @@
 """Génération des rapports texte."""
 
 import os
+import pandas as pd
 
 from .analyse import resume_cours, resume_etudiants, resume_global
 from .chargement import charger_cours, charger_etudiants, charger_notes
 
+def executer(dossier_donnees: str, dossier_sortie: str) -> None:
+    """Charge les données puis écrit les rapports.
 
-def executer(dossier_donnees, dossier_sortie):
+    Args:
+        dossier_donnees: Le dossier qui contient les fichiers CSV.
+        dossier_sortie: Le dossier qui contient les rapports texte.
+
+    Raises:
+        FileNotFoundError: Si un des fichiers CSV est introuvable.
+        ValueError: Si une colonne manque.
+    """
     etudiants = charger_etudiants(dossier_donnees)
     cours = charger_cours(dossier_donnees)
     notes = charger_notes(dossier_donnees)
@@ -14,8 +24,15 @@ def executer(dossier_donnees, dossier_sortie):
     print("Rapports écrits dans", dossier_sortie, ":", nombres)
 
 
-def formater_rapport_cours(ligne):    
-
+def formater_rapport_cours(ligne: pd.Series) -> str:
+    """Formate l'affichage du rapport d'un cours.
+        
+    Args:
+        ligne: Une ligne du tableau pandas qui contient les informations d'un cours.
+    
+    Returns:
+        Le texte du rapport d'un cours.
+    """  
     texte = "RAPPORT DU COURS " + ligne["code_cours"] + "\n"
     texte += "Nom                 : " + ligne["nom_cours"] + "\n"
     texte += "Étudiants évalués   : " + str(int(ligne["nb_evalues"])) + "\n"
@@ -32,9 +49,15 @@ def formater_rapport_cours(ligne):
 
     return texte
 
+def formater_rapport_etudiant(ligne: pd.Series) -> str:
+    """Formate le texte du rapport d'un étudiant.
 
-def formater_rapport_etudiant(ligne):
-
+    Args:
+        ligne: Une ligne du tableau pandas qui contient les informations d'un étudiant.
+        
+    Returns:
+        Le texte du rapport d'un étudiant.
+    """  
     texte = "RAPPORT DE " + ligne["nom_complet"] + "\n"
     texte += "Matricule           : " + ligne["matricule"] + "\n"
     texte += "Cohorte             : " + ligne["cohorte"] + "\n"
@@ -47,8 +70,15 @@ def formater_rapport_etudiant(ligne):
 
     return texte
             
-
-def formater_rapport_global(resume):
+def formater_rapport_global(resume: dict) -> str:
+    """Formate l'affichage du rapport global.
+            
+    Args:
+        resume: Un dictionnaire qui contient les chiffres globaux.
+        
+    Returns:
+        Le texte du rapport global.
+    """  
     texte = "RAPPORT GLOBAL\n==============\n"
     texte += "Étudiants           : " + str(resume["nb_etudiants"]) + "\n"
     texte += "Cours               : " + str(resume["nb_cours"]) + "\n"
@@ -58,14 +88,31 @@ def formater_rapport_global(resume):
     texte += "Taux de réussite    : " + format(resume["taux_reussite"], ".2f") + " %\n"
     return texte
 
-def ecrire_texte(chemin, texte):
+def ecrire_texte(chemin: str, texte: str) -> None:
+    """Écrit le texte dans un fichier, en créant le dossier si besoin.
+
+    Args:
+        chemin: Le chemin du fichier à écrire.
+        texte: Le contenu à écrire dans le fichier.
+    """
     # crée le dossier qui contient le fichier s'il n'existe pas encore
     os.makedirs(os.path.dirname(chemin), exist_ok=True)
     # with ferme le fichier tout seul, même en cas d'erreur
     with open(chemin, "w", encoding="utf-8") as fichier:
         fichier.write(texte)
 
-def generer_rapports(etudiants, cours, notes, dossier_sortie):
+def generer_rapports(etudiants:pd.DataFrame, cours:pd.DataFrame, notes:pd.DataFrame, dossier_sortie: str) -> dict[str, int]:
+    """Génère tous les rapports : global, par cours et par étudiant.
+                
+    Args:
+        etudiants: Le tableau pandas qui contient les informations des étudiants.
+        cours: Le tableau pandas qui contient les informations des cours.
+        notes: Le tableau pandas qui contient les informations des notes.
+        dossier_sortie: Le dossier qui contient les rapports texte.
+
+    Returns:
+        Le nombre de fichiers écrits par catégorie : global, cours et étudiants.
+    """  
     # 1. rapport global
     resume = resume_global(notes, etudiants, cours)
     ecrire_texte(os.path.join(dossier_sortie, "rapport_global.txt"), formater_rapport_global(resume))
