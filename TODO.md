@@ -4,27 +4,27 @@ Cochez les cases au fur et à mesure.
 Chaque point renvoie à un objectif du cours (OS). L'énoncé détaille les consignes.
 
 ## Jalon 0 — Organisation
-- [ ] Dépôt GitHub créé (un seul par binôme, votre collègue ajouté comme collaborateur) et premier commit
-- [ ] Environnement virtuel `.venv` créé et activé
-- [ ] `python -m pip install -e .` puis `python -m pip install pandas pytest` (Pandas n'est pas encore déclaré dans `pyproject.toml` : vous le corrigerez au jalon 6)
+- [x] Dépôt GitHub créé (un seul par binôme, votre collègue ajouté comme collaborateur) et premier commit
+- [x] Environnement virtuel `.venv` créé et activé
+- [x] `python -m pip install -e .` puis `python -m pip install pandas pytest` (Pandas n'est pas encore déclaré dans `pyproject.toml` : vous le corrigerez au jalon 6)
 
 ## Jalon 1 — Lire et décomposer le code (OS1)
-- [ ] Lancer `python -m analyse_etudiants.principal`, lire le rapport global, comparer avec l'énoncé
-- [ ] Copier `sorties/` en `sorties_avant/` avant de toucher au code
-- [ ] Lire `rapport.executer` : repérer charger / calculer / fabriquer le texte / écrire les fichiers
-- [ ] Créer, une à la fois, en comparant les sorties après chacune : `resume_global` (dans `analyse.py`), `formater_rapport_global`, `formater_rapport_cours`, `formater_rapport_etudiant`, `ecrire_texte`, `generer_rapports` (dans `rapport.py`)
-- [ ] `executer` ne fait plus que : charger, appeler `generer_rapports`, afficher un message
-- [ ] `sorties/` contient exactement les mêmes fichiers que `sorties_avant/`
+- [x] Lancer `python -m analyse_etudiants.principal`, lire le rapport global, comparer avec l'énoncé
+- [x] Copier `sorties/` en `sorties_avant/` avant de toucher au code
+- [x] Lire `rapport.executer` : repérer charger / calculer / fabriquer le texte / écrire les fichiers
+- [x] Créer, une à la fois, en comparant les sorties après chacune : `resume_global` (dans `analyse.py`), `formater_rapport_global`, `formater_rapport_cours`, `formater_rapport_etudiant`, `ecrire_texte`, `generer_rapports` (dans `rapport.py`)
+- [x] `executer` ne fait plus que : charger, appeler `generer_rapports`, afficher un message
+- [x] `sorties/` contient exactement les mêmes fichiers que `sorties_avant/`
 
 ## Jalon 2 — Structure du package (OS2)
-- [ ] `__init__.py` est vide : décidez de l'API publique et complétez-le
-- [ ] `demo.py` doit tourner depuis un autre dossier une fois le package installé
+- [x] `__init__.py` est vide : décidez de l'API publique et complétez-le
+- [x] `demo.py` doit tourner depuis un autre dossier une fois le package installé
 
 ## Jalon 3 — Qualité du code (OS3)
-- [ ] Docstrings (style Google) sur tout ce qui est public
-- [ ] Annotations de types sur les fonctions et méthodes
-- [ ] Validation des entrées : choisissez `TypeError` ou `ValueError` et justifiez-le
-- [ ] Fichier ou colonne manquants : message d'erreur clair, sans plantage brutal
+- [x] Docstrings (style Google) sur tout ce qui est public
+- [x] Annotations de types sur les fonctions et méthodes
+- [x] Validation des entrées : choisissez `TypeError` ou `ValueError` et justifiez-le
+- [x] Fichier ou colonne manquants : message d'erreur clair, sans plantage brutal
 
 ## Jalon 4 — Tests (OS4)
 - [ ] Tests de `calculer_note_finale`, `est_valide`, `taux_reussite` : cas normaux, cas limites (10 exactement), erreurs attendues
