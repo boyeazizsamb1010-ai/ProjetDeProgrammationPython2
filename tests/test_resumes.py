@@ -1,6 +1,6 @@
-from analyse_etudiants import charger_cours, charger_notes, charger_etudiants, resume_cours, resume_etudiants
+from analyse_etudiants import charger_cours, charger_notes, charger_etudiants, resume_cours, resume_etudiants, notes_evaluees, taux_reussite
 import pandas as pd
-
+import pytest
 
 def test_cours_sans_note():
     
@@ -25,3 +25,16 @@ def test_etudiant_sans_note():
 
     assert ligne["nb_cours"] == 0
     assert pd.isna(ligne["moyenne"])
+
+def test_taux_reussite_conforme_au_statut():
+
+    dossier_donnees = "donnees"
+    notes = charger_notes(dossier_donnees)
+    evaluees = notes_evaluees(notes)
+    taux_calcule = taux_reussite(evaluees['note_finale'])
+
+    nb_admis = (notes["statut"] == "admis").sum()
+    nb_ajournes = (notes["statut"] == "ajourné").sum()
+    taux_officiel = nb_admis / (nb_admis + nb_ajournes) * 100   
+
+    assert taux_calcule == pytest.approx(taux_officiel)
