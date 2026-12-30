@@ -46,9 +46,10 @@ def est_valide(note: float) -> bool:
         note: Une note finale, entre 0 et 20.
 
     Returns:
-        True si la note valide le cours, False sinon.
+        True si la note est d'au moins SEUIL_VALIDATION (10), donc valide
+        le cours, False sinon.
     """
-    return note > SEUIL_VALIDATION
+    return note >= SEUIL_VALIDATION
 
 
 def taux_reussite(notes_finales: pd.Series) -> float:
