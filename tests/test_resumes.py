@@ -1,4 +1,4 @@
-from analyse_etudiants import charger_cours, charger_notes, charger_etudiants, resume_cours, resume_etudiants, notes_evaluees, taux_reussite
+from analyse_etudiants import charger_cours, charger_notes, charger_etudiants, resume_cours, resume_etudiants, notes_evaluees, taux_reussite, resume_notes
 import pandas as pd
 import pytest
 
@@ -38,3 +38,16 @@ def test_taux_reussite_conforme_au_statut():
     taux_officiel = nb_admis / (nb_admis + nb_ajournes) * 100   
 
     assert taux_calcule == pytest.approx(taux_officiel)
+
+
+def test_resume_notes_serie_vide():
+    with pytest.raises(ValueError):
+        resume_notes(pd.Series([], dtype=float))
+
+
+def test_resume_notes_ignore_les_vides():
+    resultat = resume_notes(pd.Series([8, 10, None, 12]))
+
+    assert resultat["moyenne"] == pytest.approx(10.0)
+    assert resultat["mediane"] == pytest.approx(10.0)
+    assert resultat["ecart_type"] == pytest.approx(2.0)
