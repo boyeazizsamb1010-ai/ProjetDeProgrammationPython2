@@ -163,7 +163,7 @@ def resume_global(
 
     Returns:
         Un dictionnaire avec les clés nb_etudiants, nb_cours, nb_notes,
-        nb_evalues, moyenne et taux_reussite.
+        nb_evalues, moyenne, mediane, ecart-type et taux_reussite.
 
     
     Raises:
@@ -171,12 +171,15 @@ def resume_global(
     """
     # on enlève les absents : seules les notes évaluées comptent
     evaluees = notes_evaluees(notes)
+    statistiques = resume_notes(evaluees["note_finale"])
     return {
         "nb_etudiants": len(etudiants),
         "nb_cours": len(cours),
         "nb_notes": len(notes),          # toutes les lignes, absents compris
         "nb_evalues": len(evaluees),     # sans les absents
         "moyenne": evaluees["note_finale"].mean(),
+        "mediane": statistiques["mediane"],
+        "ecart_type": statistiques["ecart_type"],
         "taux_reussite": taux_reussite(evaluees["note_finale"]),
     }
 
