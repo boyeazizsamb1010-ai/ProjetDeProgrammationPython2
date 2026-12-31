@@ -7,6 +7,7 @@ les rapports (global, par cours, par étudiant).
 
 import pandas as pd
 from numbers import Real
+import numpy as np
 
 SEUIL_VALIDATION = 10.0
 
@@ -162,7 +163,7 @@ def resume_global(
 
     Returns:
         Un dictionnaire avec les clés nb_etudiants, nb_cours, nb_notes,
-        nb_evalues, moyenne et taux_reussite.
+        nb_evalues, moyenne, mediane, ecart-type et taux_reussite.
 
     
     Raises:
@@ -170,11 +171,37 @@ def resume_global(
     """
     # on enlève les absents : seules les notes évaluées comptent
     evaluees = notes_evaluees(notes)
+    statistiques = resume_notes(evaluees["note_finale"])
     return {
         "nb_etudiants": len(etudiants),
         "nb_cours": len(cours),
         "nb_notes": len(notes),          # toutes les lignes, absents compris
         "nb_evalues": len(evaluees),     # sans les absents
         "moyenne": evaluees["note_finale"].mean(),
+        "mediane": statistiques["mediane"],
+        "ecart_type": statistiques["ecart_type"],
         "taux_reussite": taux_reussite(evaluees["note_finale"]),
+    }
+
+
+def resume_notes(notes_finales: pd.Series) -> dict[str, float]:
+    """Calcule la moyenne, la médiane et l'écart-type des notes.
+
+    Args:
+        notes_finales: La colonne des notes finales ; les valeurs vides sont ignorées.
+        
+    Returns:
+        Un dictionnaire avec la moyenne, la médiane et l'écart-type des notes.
+
+    Raises:
+        ValueError: Si la colonne ne contient aucune valeur.
+    """
+    valeurs = notes_finales.dropna() # retirer les valeurs vides
+    if len(valeurs) == 0: 
+        raise ValueError("La colonne de nombres est vide.")
+
+    return {
+        "moyenne": np.mean(valeurs),
+        "mediane": np.median(valeurs),
+        "ecart_type": np.std(valeurs, ddof=1),
     }

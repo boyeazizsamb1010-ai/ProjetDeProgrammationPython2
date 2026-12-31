@@ -8,6 +8,7 @@ from .analyse import (
     resume_etudiants,
     resume_global,
     taux_reussite,
+    resume_notes
 )
 from .chargement import charger_cours, charger_etudiants, charger_notes
 from .rapport import executer, generer_rapports
@@ -25,4 +26,5 @@ __all__ = [
     "resume_etudiants",
     "generer_rapports",
     "executer",
+    "resume_notes",
 ]
