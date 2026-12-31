@@ -34,7 +34,7 @@ Chaque point renvoie à un objectif du cours (OS). L'énoncé détaille les cons
 
 ## Jalon 5 — Nouvelles fonctions
 - [ ] `resume_notes` avec NumPy (moyenne, médiane, écart-type), testée et ajoutée au rapport global
-- [ ] `meilleurs_etudiants` (voir l'énoncé), testée, documentée et ajoutée au rapport par cours
+- [x] `meilleurs_etudiants` (voir l'énoncé), testée, documentée et ajoutée au rapport par cours
 
 ## Jalon 6 — Métadonnées (OS5)
 - [ ] `pyproject.toml` complet (nom unique, version, description, Python minimal, dépendances, extras)
