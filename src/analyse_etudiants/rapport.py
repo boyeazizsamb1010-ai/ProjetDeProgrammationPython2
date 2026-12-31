@@ -85,6 +85,8 @@ def formater_rapport_global(resume: dict) -> str:
     texte += "Notes enregistrées  : " + str(resume["nb_notes"]) + "\n"
     texte += "Notes évaluées      : " + str(resume["nb_evalues"]) + "\n"
     texte += "Moyenne générale    : " + format(resume["moyenne"], ".2f") + "\n"
+    texte += "Médiane générale    : " + format(resume["mediane"], ".2f") + "\n"
+    texte += "Ecart-type générale : " + format(resume["ecart_type"], ".2f") + "\n"
     texte += "Taux de réussite    : " + format(resume["taux_reussite"], ".2f") + " %\n"
     return texte
 
