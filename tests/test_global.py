@@ -35,9 +35,11 @@ def test_resume_global_sur_les_vraies_donnees():
 
 def test_formater_rapport_global():
     resume = {"nb_etudiants": 2, "nb_cours": 1, "nb_notes": 3,
-              "nb_evalues": 2, "moyenne": 10.0, "taux_reussite": 50.0}
+              "nb_evalues": 2, "moyenne": 10.0,"mediane": 10.0, "ecart_type": 2.0, "taux_reussite": 50.0}
     texte = formater_rapport_global(resume)
     assert texte.startswith("RAPPORT GLOBAL\n")
     assert "Notes évaluées      : 2\n" in texte
     assert "Moyenne générale    : 10.00\n" in texte
+    assert "Médiane générale    : 10.00\n" in texte
+    assert "Ecart-type générale : 2.00\n" in texte
     assert texte.endswith("Taux de réussite    : 50.00 %\n")
