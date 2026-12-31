@@ -41,5 +41,5 @@ def test_formater_rapport_global():
     assert "Notes évaluées      : 2\n" in texte
     assert "Moyenne générale    : 10.00\n" in texte
     assert "Médiane générale    : 10.00\n" in texte
-    assert "Ecart-type générale : 2.00\n" in texte
+    assert "Écart-type          : 2.00\n" in texte
     assert texte.endswith("Taux de réussite    : 50.00 %\n")
