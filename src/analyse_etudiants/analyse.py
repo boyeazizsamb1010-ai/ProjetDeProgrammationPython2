@@ -205,3 +205,51 @@ def resume_notes(notes_finales: pd.Series) -> dict[str, float]:
         "mediane": np.median(valeurs),
         "ecart_type": np.std(valeurs, ddof=1),
     }
+
+def meilleurs_etudiants(
+    notes: pd.DataFrame,
+    etudiants: pd.DataFrame,
+    cours: pd.DataFrame,
+    id_cours: int,
+    nombre: int = 3,
+) -> pd.DataFrame:
+    """Donne les meilleurs étudiants d'un cours, du premier au dernier.
+
+    Les absents (note finale vide) sont ignorés. À note égale, les étudiants
+    sont rangés par matricule, pour que le classement soit toujours le même.
+
+    Args:
+        notes: La table des notes.
+        etudiants: La table des étudiants.
+        cours: La table des cours.
+        id_cours: L'identifiant du cours (colonne id_cours de cours.csv).
+        nombre: Le nombre d'étudiants à garder, 3 par défaut.
+
+    Returns:
+        Une table avec les colonnes matricule, nom_complet et note_finale,
+        triée de la meilleure note à la moins bonne, avec au plus nombre
+        lignes. Elle est vide pour un cours sans note comme OPT201.
+
+    Raises:
+        TypeError: Si nombre n'est pas un entier (par exemple 2.5, "3" ou True).
+        ValueError: Si nombre est négatif ou nul, ou si le cours n'existe pas.
+    """
+    # un booléen est un int en Python : on le refuse à part
+    if isinstance(nombre, bool) or not isinstance(nombre, (int, np.integer)):
+        raise TypeError(
+            f"nombre doit être un entier, pas {type(nombre).__name__} ({nombre!r})"
+        )
+    if nombre <= 0:
+        raise ValueError(f"nombre doit être strictement positif, reçu {nombre}")
+    if id_cours not in cours["id_cours"].values:
+        raise ValueError(f"le cours {id_cours!r} n'existe pas dans la table des cours")
+
+    evaluees = notes_evaluees(notes)
+    du_cours = evaluees[evaluees["id_cours"] == id_cours]
+    # merge ajoute à chaque note le matricule, le prénom et le nom de l'étudiant
+    table = du_cours.merge(etudiants, on="id_etudiant")
+    table["nom_complet"] = table["prenom"] + " " + table["nom"]
+    # la meilleure note d'abord ; à égalité, l'ordre des matricules
+    table = table.sort_values(["note_finale", "matricule"], ascending=[False, True])
+    # head garde les nombre premières lignes ; reset_index renumérote 0, 1, 2...
+    return table[["matricule", "nom_complet", "note_finale"]].head(nombre).reset_index(drop=True)

@@ -3,7 +3,7 @@
 import os
 import pandas as pd
 
-from .analyse import resume_cours, resume_etudiants, resume_global
+from .analyse import meilleurs_etudiants, resume_cours, resume_etudiants, resume_global
 from .chargement import charger_cours, charger_etudiants, charger_notes
 
 def executer(dossier_donnees: str, dossier_sortie: str) -> None:
@@ -24,11 +24,13 @@ def executer(dossier_donnees: str, dossier_sortie: str) -> None:
     print("Rapports écrits dans", dossier_sortie, ":", nombres)
 
 
-def formater_rapport_cours(ligne: pd.Series) -> str:
+def formater_rapport_cours(ligne: pd.Series, meilleurs: pd.DataFrame | None = None) -> str:
     """Formate l'affichage du rapport d'un cours.
         
     Args:
         ligne: Une ligne du tableau pandas qui contient les informations d'un cours.
+        meilleurs: Les meilleurs étudiants du cours, comme les donne
+            meilleurs_etudiants. S'il vaut None, le rapport n'a pas cette partie.
     
     Returns:
         Le texte du rapport d'un cours.
@@ -46,6 +48,17 @@ def formater_rapport_cours(ligne: pd.Series) -> str:
         texte += "Taux de réussite    : " + format(ligne["taux_reussite"], ".2f") + " %\n"
         texte += "Meilleure note      : " + format(ligne["meilleure"], ".2f") + "\n"
         texte += "Moins bonne note    : " + format(ligne["pire"], ".2f") + "\n"
+
+    # les meilleurs étudiants, sous les statistiques
+    if meilleurs is not None:
+        if len(meilleurs) == 0:
+            texte += "Meilleurs étudiants : n/a\n"
+        else:
+            texte += "Meilleurs étudiants :\n"
+            # enumerate numérote les lignes à partir de 1
+            for rang, etudiant in enumerate(meilleurs.itertuples(), start=1):
+                texte += (f"  {rang}. {etudiant.matricule}  {etudiant.nom_complet}"
+                          f" : {etudiant.note_finale:.2f}\n")
 
     return texte
 
@@ -123,7 +136,8 @@ def generer_rapports(etudiants:pd.DataFrame, cours:pd.DataFrame, notes:pd.DataFr
     table_cours = resume_cours(notes, cours)
     for _, ligne in table_cours.iterrows():
         chemin = os.path.join(dossier_sortie, "cours", ligne["code_cours"] + ".txt")
-        ecrire_texte(chemin, formater_rapport_cours(ligne))
+        meilleurs = meilleurs_etudiants(notes, etudiants, cours, ligne["id_cours"])
+        ecrire_texte(chemin, formater_rapport_cours(ligne, meilleurs))
 
     # 3. un rapport par étudiant
     table_etudiants = resume_etudiants(notes, etudiants, cours)

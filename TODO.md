@@ -27,14 +27,14 @@ Chaque point renvoie à un objectif du cours (OS). L'énoncé détaille les cons
 - [x] Fichier ou colonne manquants : message d'erreur clair, sans plantage brutal
 
 ## Jalon 4 — Tests (OS4)
-- [ ] Tests de `calculer_note_finale`, `est_valide`, `taux_reussite` : cas normaux, cas limites (10 exactement), erreurs attendues
-- [ ] Tests du cours sans note (OPT201) et de l'étudiant sans note (M26140)
-- [ ] Un test compare le taux de réussite calculé à la colonne `statut` de `notes.csv`
-- [ ] Un test échoue à cause d'un défaut du code : trouvez-le et corrigez-le
+- [x] Tests de `calculer_note_finale`, `est_valide`, `taux_reussite` : cas normaux, cas limites (10 exactement), erreurs attendues
+- [x] Tests du cours sans note (OPT201) et de l'étudiant sans note (M26140)
+- [x] Un test compare le taux de réussite calculé à la colonne `statut` de `notes.csv`
+- [x] Un test échoue à cause d'un défaut du code : trouvez-le et corrigez-le
 
 ## Jalon 5 — Nouvelles fonctions
 - [ ] `resume_notes` avec NumPy (moyenne, médiane, écart-type), testée et ajoutée au rapport global
-- [ ] `meilleurs_etudiants` (voir l'énoncé), testée, documentée et ajoutée au rapport par cours
+- [x] `meilleurs_etudiants` (voir l'énoncé), testée, documentée et ajoutée au rapport par cours
 
 ## Jalon 6 — Métadonnées (OS5)
 - [ ] `pyproject.toml` complet (nom unique, version, description, Python minimal, dépendances, extras)
